@@ -857,18 +857,125 @@ async function runBreathing() {
 
 function sleep(ms) { return new Promise(r => { breathInterval = setTimeout(r, ms); }); }
 
-// ── MUSIC ──
+// ── MUSIC (Web Audio API) ──
 const tracks = [
-  { title: 'Lluvia Suave', sub: 'Sonidos de naturaleza · 8 min', dur: '8:00', durSec: 480 },
-  { title: 'Olas del Mar', sub: 'Meditación · 10 min', dur: '10:00', durSec: 600 },
-  { title: 'Bosque al Amanecer', sub: 'Naturaleza · 6 min', dur: '6:00', durSec: 360 },
-  { title: 'Piano Nocturno', sub: 'Instrumental · 5 min', dur: '5:00', durSec: 300 },
+  { title: 'Lluvia Suave', sub: 'Sonido generado · continuo', dur: '∞' },
+  { title: 'Olas del Mar', sub: 'Sonido generado · continuo', dur: '∞' },
+  { title: 'Bosque Nocturno', sub: 'Sonido generado · continuo', dur: '∞' },
+  { title: 'Ruido Blanco', sub: 'Sonido generado · continuo', dur: '∞' },
 ];
 
 let currentTrack = 0;
 let musicPlaying = false;
 let musicProgress = 0;
 let musicTimer = null;
+let audioCtx = null;
+let activeNodes = [];
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function stopAllNodes() {
+  activeNodes.forEach(n => { try { n.stop(); } catch(e){} try { n.disconnect(); } catch(e){} });
+  activeNodes = [];
+}
+
+function playRain(ctx) {
+  // Pink noise base
+  const bufSize = ctx.sampleRate * 4;
+  const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+  for (let i = 0; i < bufSize; i++) {
+    const w = Math.random() * 2 - 1;
+    b0=0.99886*b0+w*0.0555179; b1=0.99332*b1+w*0.0750759;
+    b2=0.96900*b2+w*0.1538520; b3=0.86650*b3+w*0.3104856;
+    b4=0.55000*b4+w*0.5329522; b5=-0.7616*b5-w*0.0168980;
+    data[i] = (b0+b1+b2+b3+b4+b5+b6+w*0.5362) * 0.11;
+    b6 = w * 0.115926;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf; src.loop = true;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass'; filter.frequency.value = 1200; filter.Q.value = 0.6;
+
+  const gain = ctx.createGain(); gain.gain.value = 0.7;
+  src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+  src.start();
+  activeNodes.push(src, gain);
+}
+
+function playOcean(ctx) {
+  const bufSize = ctx.sampleRate * 6;
+  const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+
+  const src = ctx.createBufferSource();
+  src.buffer = buf; src.loop = true;
+
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 400;
+
+  // LFO for wave rhythm
+  const lfo = ctx.createOscillator();
+  lfo.frequency.value = 0.12;
+  const lfoGain = ctx.createGain(); lfoGain.gain.value = 0.4;
+  const masterGain = ctx.createGain(); masterGain.gain.value = 0.5;
+
+  lfo.connect(lfoGain); lfoGain.connect(masterGain.gain);
+  src.connect(lp); lp.connect(masterGain); masterGain.connect(ctx.destination);
+  src.start(); lfo.start();
+  activeNodes.push(src, lfo, masterGain);
+}
+
+function playForest(ctx) {
+  // Crickets + soft wind
+  function cricket(freq, delay) {
+    const osc = ctx.createOscillator();
+    osc.type = 'sine'; osc.frequency.value = freq;
+    const g = ctx.createGain(); g.gain.value = 0;
+    osc.connect(g); g.connect(ctx.destination);
+
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 18 + Math.random() * 4;
+    const lg = ctx.createGain(); lg.gain.value = 0.03;
+    lfo.connect(lg); lg.connect(g.gain);
+
+    osc.start(ctx.currentTime + delay);
+    lfo.start(ctx.currentTime + delay);
+    activeNodes.push(osc, lfo, g);
+  }
+
+  [3800, 4200, 3600, 4500, 3900].forEach((f, i) => cricket(f, i * 0.3));
+
+  // Wind
+  const bufSize = ctx.sampleRate * 4;
+  const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+  const wind = ctx.createBufferSource(); wind.buffer = buf; wind.loop = true;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 300;
+  const wg = ctx.createGain(); wg.gain.value = 0.08;
+  wind.connect(lp); lp.connect(wg); wg.connect(ctx.destination);
+  wind.start(); activeNodes.push(wind, wg);
+}
+
+function playWhiteNoise(ctx) {
+  const bufSize = ctx.sampleRate * 2;
+  const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+  const g = ctx.createGain(); g.gain.value = 0.15;
+  src.connect(g); g.connect(ctx.destination); src.start();
+  activeNodes.push(src, g);
+}
+
+const soundFns = [playRain, playOcean, playForest, playWhiteNoise];
 
 function renderTrackList() {
   const list = document.getElementById('trackList');
@@ -890,19 +997,32 @@ function selectTrack(i) {
   document.getElementById('timeDur').textContent = t.dur;
   updateProgress();
   renderTrackList();
-  if (musicPlaying) startMusicTimer();
+  if (musicPlaying) {
+    stopAllNodes();
+    soundFns[currentTrack](getAudioCtx());
+  }
 }
 
 function toggleMusic() {
+  const ctx = getAudioCtx();
+  if (ctx.state === 'suspended') ctx.resume();
+
   musicPlaying = !musicPlaying;
   document.getElementById('playBtn').textContent = musicPlaying ? '⏸' : '▶';
   document.getElementById('vinyl').classList.toggle('spinning', musicPlaying);
-  if (musicPlaying) startMusicTimer();
-  else clearInterval(musicTimer);
+
+  if (musicPlaying) {
+    soundFns[currentTrack](ctx);
+    startMusicTimer();
+  } else {
+    stopAllNodes();
+    clearInterval(musicTimer);
+  }
 }
 
 function stopMusic() {
   musicPlaying = false;
+  stopAllNodes();
   clearInterval(musicTimer);
   document.getElementById('playBtn').textContent = '▶';
   document.getElementById('vinyl').classList.remove('spinning');
@@ -910,18 +1030,12 @@ function stopMusic() {
 
 function startMusicTimer() {
   clearInterval(musicTimer);
-  musicTimer = setInterval(() => {
-    musicProgress++;
-    if (musicProgress >= tracks[currentTrack].durSec) {
-      nextTrack(); return;
-    }
-    updateProgress();
-  }, 1000);
+  musicTimer = setInterval(() => { musicProgress++; updateProgress(); }, 1000);
 }
 
 function updateProgress() {
-  const dur = tracks[currentTrack].durSec;
-  const pct = (musicProgress / dur) * 100;
+  const elapsed = musicProgress % 480;
+  const pct = (elapsed / 480) * 100;
   document.getElementById('progressFill').style.width = pct + '%';
   const m = Math.floor(musicProgress / 60);
   const s = musicProgress % 60;
