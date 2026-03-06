@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calma — Tu espacio de paz</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sage: #8FAF8F;
+    --mist: #C8D8C8;
+    --deep: #2C3B2C;
+    --cream: #F2EDE4;
+    --blush: #E8C4A0;
+    --sky: #A8C4D4;
+    --soft: #EBE6DF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--deep);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.5;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    display: none;
+    min-height: 100vh;
+    padding: 2rem 1.5rem;
+    animation: fadeIn 0.6s ease;
+  }
+  .screen.active { display: flex; flex-direction: column; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── HOME SCREEN ── */
+  #home {
+    background: linear-gradient(160deg, #d4e4d4 0%, var(--cream) 50%, #e8d8c8 100%);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 2rem;
+    position: relative;
+  }
+
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.4;
+    animation: breathe 6s ease-in-out infinite;
+  }
+  .blob-1 { width: 280px; height: 280px; background: var(--mist); top: 5%; left: -10%; }
+  .blob-2 { width: 200px; height: 200px; background: var(--blush); bottom: 10%; right: -5%; animation-delay: 3s; }
+  .blob-3 { width: 150px; height: 150px; background: var(--sky); top: 40%; right: 10%; animation-delay: 1.5s; }
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+  }
+
+  .home-content { position: relative; z-index: 2; }
+
+  .app-icon {
+    width: 80px; height: 80px;
+    background: var(--deep);
+    border-radius: 28px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 2rem;
+    box-shadow: 0 8px 32px rgba(44,59,44,0.2);
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(3rem, 8vw, 5rem);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--deep);
+  }
+
+  .tagline {
+    font-size: 1rem;
+    color: var(--sage);
+    font-weight: 400;
+    margin-top: 0.5rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+  }
+
+  .mood-question {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 1.4rem;
+    color: var(--deep);
+    opacity: 0.7;
+    margin-top: 1rem;
+  }
+
+  .mood-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  .mood-btn {
+    background: rgba(255,255,255,0.7);
+    border: 1.5px solid rgba(143,175,143,0.3);
+    border-radius: 16px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(8px);
+    text-align: left;
+  }
+  .mood-btn:hover {
+    background: rgba(255,255,255,0.95);
+    border-color: var(--sage);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(44,59,44,0.1);
+  }
+  .mood-btn .emoji { font-size: 1.6rem; display: block; margin-bottom: 0.25rem; }
+  .mood-btn .label { font-size: 0.85rem; font-weight: 500; color: var(--deep); }
+
+  .start-btn {
+    background: var(--deep);
+    color: var(--cream);
+    border: none;
+    border-radius: 50px;
+    padding: 1rem 2.5rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.02em;
+    box-shadow: 0 4px 16px rgba(44,59,44,0.25);
+  }
+  .start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(44,59,44,0.35);
+  }
+
+  /* ── MENU SCREEN ── */
+  #menu {
+    background: var(--soft);
+    gap: 1.5rem;
+  }
+
+  .back-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--sage);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0;
+  }
+
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: 2.2rem;
+    line-height: 1.1;
+    color: var(--deep);
+  }
+
+  .section-sub {
+    font-size: 0.9rem;
+    color: var(--sage);
+    margin-top: 0.3rem;
+  }
+
+  .menu-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    flex: 1;
+  }
+
+  .menu-card {
+    background: white;
+    border-radius: 20px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 12px rgba(44,59,44,0.06);
+    border: 1.5px solid transparent;
+  }
+  .menu-card:hover {
+    transform: translateX(6px);
+    border-color: var(--mist);
+    box-shadow: 0 4px 20px rgba(44,59,44,0.12);
+  }
+
+  .card-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+  .card-icon.green  { background: #E8F4E8; }
+  .card-icon.blue   { background: #E4EFF8; }
+  .card-icon.peach  { background: #FAE8D8; }
+  .card-icon.purple { background: #EDE8F8; }
+
+  .card-text .card-title { font-weight: 500; font-size: 1rem; color: var(--deep); }
+  .card-text .card-desc  { font-size: 0.8rem; color: var(--sage); margin-top: 0.15rem; }
+
+  .card-arrow { margin-left: auto; color: var(--mist); font-size: 1.2rem; }
+
+  /* ── BREATHING SCREEN ── */
+  #breathing {
+    background: linear-gradient(180deg, #1a2a1a 0%, #2c3b2c 100%);
+    align-items: center;
+    justify-content: center;
+    gap: 2.5rem;
+    text-align: center;
+  }
+
+  #breathing .back-btn { position: absolute; top: 2rem; left: 1.5rem; color: rgba(200,216,200,0.6); }
+
+  .breath-title {
+    font-family: 'Fraunces', serif;
+    color: var(--mist);
+    font-size: 1.8rem;
+    font-weight: 300;
+  }
+
+  .breath-circle-wrap {
+    position: relative;
+    width: 200px; height: 200px;
+  }
+
+  .breath-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(200,216,200,0.2);
+    animation: pulse-ring 4s ease-in-out infinite;
+  }
+  .breath-ring:nth-child(2) { animation-delay: 1s; }
+  .breath-ring:nth-child(3) { animation-delay: 2s; }
+
+  @keyframes pulse-ring {
+    0%   { transform: scale(0.8); opacity: 0.6; }
+    50%  { transform: scale(1.3); opacity: 0; }
+    100% { transform: scale(0.8); opacity: 0; }
+  }
+
+  .breath-circle {
+    position: absolute;
+    inset: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(143,175,143,0.4), rgba(143,175,143,0.1));
+    border: 1.5px solid rgba(200,216,200,0.5);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 4s ease-in-out;
+  }
+  .breath-circle.inhale  { transform: scale(1.3); }
+  .breath-circle.exhale  { transform: scale(0.8); }
+  .breath-circle.hold    { transform: scale(1.1); }
+
+  .breath-text {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--mist);
+    opacity: 0.8;
+  }
+
+  .breath-instruction {
+    font-family: 'Fraunces', serif;
+    font-size: 1.8rem;
+    color: var(--mist);
+    font-weight: 300;
+    min-height: 2.5rem;
+  }
+
+  .breath-timer {
+    font-size: 3rem;
+    color: rgba(200,216,200,0.4);
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+  }
+
+  .breath-controls {
+    display: flex; gap: 1rem;
+  }
+
+  .ctrl-btn {
+    background: rgba(200,216,200,0.15);
+    border: 1.5px solid rgba(200,216,200,0.3);
+    color: var(--mist);
+    padding: 0.75rem 1.5rem;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .ctrl-btn:hover { background: rgba(200,216,200,0.25); }
+  .ctrl-btn.primary { background: var(--sage); border-color: var(--sage); color: white; }
+
+  /* ── TIPS SCREEN ── */
+  #tips {
+    background: var(--cream);
+    gap: 1.5rem;
+  }
+
+  .tips-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    flex: 1;
+  }
+
+  .tip-card {
+    background: white;
+    border-radius: 18px;
+    padding: 1.25rem;
+    box-shadow: 0 2px 12px rgba(44,59,44,0.06);
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    animation: slideIn 0.5s ease both;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .tip-num {
+    font-family: 'Fraunces', serif;
+    font-size: 2rem;
+    font-weight: 300;
+    color: var(--mist);
+    line-height: 1;
+    flex-shrink: 0;
+    width: 2rem;
+  }
+
+  .tip-content .tip-title { font-weight: 500; font-size: 0.95rem; color: var(--deep); margin-bottom: 0.3rem; }
+  .tip-content .tip-body  { font-size: 0.85rem; color: #6b7b6b; line-height: 1.5; }
+
+  /* ── MUSIC SCREEN ── */
+  #music {
+    background: linear-gradient(135deg, #1e1e2e 0%, #2a1e2e 50%, #1e2a2e 100%);
+    gap: 2rem;
+    align-items: center;
+  }
+
+  #music .back-btn { position: absolute; top: 2rem; left: 1.5rem; color: rgba(200,200,220,0.5); }
+  #music .section-title { color: #e8e4f4; }
+  #music .section-sub { color: rgba(200,200,220,0.5); }
+
+  .now-playing {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    padding: 2rem;
+    width: 100%;
+    text-align: center;
+    backdrop-filter: blur(20px);
+  }
+
+  .vinyl {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #2a2040, #3d3060, #2a2040, #4a3870, #2a2040);
+    margin: 0 auto 1.5rem;
+    position: relative;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .vinyl::after {
+    content: '';
+    position: absolute;
+    inset: 40%;
+    border-radius: 50%;
+    background: #1e1e2e;
+    border: 2px solid rgba(255,255,255,0.1);
+  }
+  .vinyl.spinning { animation: spin 4s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .track-title { font-family: 'Fraunces', serif; font-size: 1.4rem; color: white; font-weight: 300; }
+  .track-sub   { font-size: 0.8rem; color: rgba(200,200,220,0.5); margin-top: 0.25rem; }
+
+  .progress-bar {
+    width: 100%;
+    height: 3px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    margin: 1.5rem 0 0.5rem;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #9080c0, #60a0c0);
+    border-radius: 2px;
+    width: 0%;
+    transition: width 1s linear;
+  }
+
+  .time-row { display: flex; justify-content: space-between; font-size: 0.75rem; color: rgba(200,200,220,0.4); }
+
+  .music-controls {
+    display: flex; align-items: center; gap: 1.5rem; margin-top: 1rem;
+    justify-content: center;
+  }
+
+  .play-btn {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #9080c0, #6090c8);
+    border: none;
+    color: white;
+    font-size: 1.4rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(144,128,192,0.4);
+  }
+  .play-btn:hover { transform: scale(1.05); }
+
+  .skip-btn {
+    background: none; border: none;
+    color: rgba(200,200,220,0.5);
+    font-size: 1.4rem;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .skip-btn:hover { color: rgba(200,200,220,0.9); }
+
+  .track-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .track-item {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 0.875rem 1rem;
+    display: flex; align-items: center; gap: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: rgba(200,200,220,0.7);
+    font-size: 0.9rem;
+  }
+  .track-item:hover { background: rgba(255,255,255,0.1); color: white; }
+  .track-item.active { border-color: rgba(144,128,192,0.4); color: white; background: rgba(144,128,192,0.1); }
+
+  .track-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    flex-shrink: 0;
+  }
+  .track-item.active .track-dot { background: #9080c0; }
+
+  /* ── JOURNAL SCREEN ── */
+  #journal {
+    background: #FDFAF6;
+    gap: 1.5rem;
+  }
+
+  .journal-date {
+    font-size: 0.8rem;
+    color: var(--sage);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .journal-textarea {
+    flex: 1;
+    background: white;
+    border: 1.5px solid rgba(143,175,143,0.2);
+    border-radius: 20px;
+    padding: 1.5rem;
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem;
+    font-weight: 300;
+    color: var(--deep);
+    line-height: 1.8;
+    resize: none;
+    outline: none;
+    transition: border-color 0.3s;
+    min-height: 200px;
+  }
+  .journal-textarea::placeholder { color: rgba(143,175,143,0.5); font-style: italic; }
+  .journal-textarea:focus { border-color: var(--sage); }
+
+  .journal-mood {
+    display: flex; gap: 0.5rem; flex-wrap: wrap;
+  }
+
+  .mood-tag {
+    background: rgba(143,175,143,0.1);
+    border: 1.5px solid rgba(143,175,143,0.25);
+    border-radius: 50px;
+    padding: 0.4rem 0.875rem;
+    font-size: 0.82rem;
+    color: var(--deep);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mood-tag:hover, .mood-tag.selected { background: var(--sage); color: white; border-color: var(--sage); }
+
+  .save-btn {
+    background: var(--deep);
+    color: var(--cream);
+    border: none;
+    border-radius: 14px;
+    padding: 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+  }
+  .save-btn:hover { background: var(--sage); }
+
+  .saved-entries {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .entry-chip {
+    background: white;
+    border-radius: 12px;
+    padding: 0.875rem 1rem;
+    font-size: 0.85rem;
+    color: #6b7b6b;
+    border: 1px solid rgba(143,175,143,0.15);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .entry-chip:hover { border-color: var(--mist); }
+  .entry-chip .entry-date { font-size: 0.75rem; color: var(--mist); margin-bottom: 0.2rem; }
+
+  .section-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--mist);
+    font-weight: 500;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 2rem; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--deep);
+    color: var(--cream);
+    padding: 0.875rem 1.5rem;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    z-index: 1000;
+    transition: transform 0.4s ease;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="home-content">
+    <div class="app-icon">🌿</div>
+    <h1>Calma</h1>
+    <p class="tagline">Tu espacio de paz interior</p>
+    <p class="mood-question">¿Cómo te sientes ahora mismo?</p>
+  </div>
+  <div class="mood-grid">
+    <button class="mood-btn" onclick="goTo('menu')">
+      <span class="label">Ansioso/a</span>
+    </button>
+    <button class="mood-btn" onclick="goTo('menu')">
+      <span class="label">Triste</span>
+    </button>
+    <button class="mood-btn" onclick="goTo('menu')">
+      <span class="label">Estresado/a</span>
+    </button>
+    <button class="mood-btn" onclick="goTo('menu')">
+      <span class="label">Sin palabras</span>
+    </button>
+  </div>
+  <button class="start-btn" onclick="goTo('menu')">Explorar herramientas →</button>
+</div>
+
+<!-- MENU -->
+<div id="menu" class="screen">
+  <button class="back-btn" onclick="goTo('home')">← Inicio</button>
+  <div>
+    <h2 class="section-title">¿Qué<br>necesitas?</h2>
+    <p class="section-sub">Elige lo que más te ayude hoy</p>
+  </div>
+  <div class="menu-cards">
+    <div class="menu-card" onclick="goTo('breathing')">
+      <div class="card-icon green">🌬️</div>
+      <div class="card-text">
+        <div class="card-title">Ejercicios de respiración</div>
+        <div class="card-desc">Calma tu sistema nervioso en minutos</div>
+      </div>
+      <span class="card-arrow">›</span>
+    </div>
+    <div class="menu-card" onclick="goTo('tips')">
+      <div class="card-icon blue">💡</div>
+      <div class="card-text">
+        <div class="card-title">Consejos para relajarte</div>
+        <div class="card-desc">Técnicas simples y efectivas</div>
+      </div>
+      <span class="card-arrow">›</span>
+    </div>
+    <div class="menu-card" onclick="goTo('music')">
+      <div class="card-icon purple">🎵</div>
+      <div class="card-text">
+        <div class="card-title">Música tranquila</div>
+        <div class="card-desc">Sonidos para serenarte</div>
+      </div>
+      <span class="card-arrow">›</span>
+    </div>
+    <div class="menu-card" onclick="goTo('journal')">
+      <div class="card-icon peach">📝</div>
+      <div class="card-text">
+        <div class="card-title">Diario de emociones</div>
+        <div class="card-desc">Escribe y suelta lo que sientes</div>
+      </div>
+      <span class="card-arrow">›</span>
+    </div>
+  </div>
+</div>
+
+<!-- BREATHING -->
+<div id="breathing" class="screen" style="position:relative;">
+  <button class="back-btn" onclick="stopBreathing(); goTo('menu')">← Volver</button>
+  <div class="breath-title">Respiración 4-7-8</div>
+  <div class="breath-circle-wrap">
+    <div class="breath-ring"></div>
+    <div class="breath-ring"></div>
+    <div class="breath-ring"></div>
+    <div class="breath-circle" id="breathCircle">
+      <span class="breath-text" id="breathCount">—</span>
+    </div>
+  </div>
+  <div class="breath-instruction" id="breathInstruction">Listo para comenzar</div>
+  <div class="breath-timer" id="breathTimer">·</div>
+  <div class="breath-controls">
+    <button class="ctrl-btn" onclick="stopBreathing(); goTo('menu')">Salir</button>
+    <button class="ctrl-btn primary" id="startBreathBtn" onclick="toggleBreathing()">Comenzar</button>
+  </div>
+</div>
+
+<!-- TIPS -->
+<div id="tips" class="screen">
+  <button class="back-btn" onclick="goTo('menu')">← Volver</button>
+  <div>
+    <h2 class="section-title">Tips para<br>calmarte</h2>
+    <p class="section-sub">Pequeñas acciones, gran diferencia</p>
+  </div>
+  <div class="tips-list">
+    <div class="tip-card" style="animation-delay:0.1s">
+      <div class="tip-num">01</div>
+      <div class="tip-content">
+        <div class="tip-title">Regla 5-4-3-2-1</div>
+        <div class="tip-body">Nombra 5 cosas que ves, 4 que puedes tocar, 3 que escuchas, 2 que hueles, 1 que saboreas. Te ancla al presente al instante.</div>
+      </div>
+    </div>
+    <div class="tip-card" style="animation-delay:0.2s">
+      <div class="tip-num">02</div>
+      <div class="tip-content">
+        <div class="tip-title">Mueve tu cuerpo</div>
+        <div class="tip-body">30 segundos de saltar, sacudirte o caminar ayudan a liberar la tensión acumulada por la ansiedad. Tu cuerpo necesita moverse.</div>
+      </div>
+    </div>
+    <div class="tip-card" style="animation-delay:0.3s">
+      <div class="tip-num">03</div>
+      <div class="tip-content">
+        <div class="tip-title">Agua fría en muñecas</div>
+        <div class="tip-body">Pasar agua fría por tus muñecas activa el nervio vago y le da una señal de calma a tu sistema nervioso. Simple y poderoso.</div>
+      </div>
+    </div>
+    <div class="tip-card" style="animation-delay:0.4s">
+      <div class="tip-num">04</div>
+      <div class="tip-content">
+        <div class="tip-title">Escríbelo, luégo suéltalo</div>
+        <div class="tip-body">Escribe lo que te preocupa sin filtro. Sacar los pensamientos del loop mental les quita poder. No tienes que releerlo.</div>
+      </div>
+    </div>
+    <div class="tip-card" style="animation-delay:0.5s">
+      <div class="tip-num">05</div>
+      <div class="tip-content">
+        <div class="tip-title">Hazte esta pregunta</div>
+        <div class="tip-body">¿Esto seguirá importando en 5 años? Si la respuesta es no, date permiso de dejarlo ir hoy.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MUSIC -->
+<div id="music" class="screen" style="position:relative;">
+  <button class="back-btn" onclick="stopMusic(); goTo('menu')">← Volver</button>
+  <div style="align-self: flex-start; padding-top: 3rem;">
+    <h2 class="section-title" style="color:#e8e4f4;">Música<br>tranquila</h2>
+    <p class="section-sub">Para serenarte</p>
+  </div>
+
+  <div class="now-playing">
+    <div class="vinyl" id="vinyl"></div>
+    <div class="track-title" id="trackTitle">Lluvia Suave</div>
+    <div class="track-sub" id="trackSub">Sonidos de naturaleza · 8 min</div>
+    <div class="progress-bar" onclick="seekMusic(event)">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="time-row">
+      <span id="timeElapsed">0:00</span>
+      <span id="timeDur">8:00</span>
+    </div>
+    <div class="music-controls">
+      <button class="skip-btn" onclick="prevTrack()">⏮</button>
+      <button class="play-btn" id="playBtn" onclick="toggleMusic()">▶</button>
+      <button class="skip-btn" onclick="nextTrack()">⏭</button>
+    </div>
+  </div>
+
+  <div class="track-list" id="trackList"></div>
+</div>
+
+<!-- JOURNAL -->
+<div id="journal" class="screen">
+  <button class="back-btn" onclick="goTo('menu')">← Volver</button>
+  <div>
+    <h2 class="section-title">Tu diario</h2>
+    <div class="journal-date" id="journalDate"></div>
+  </div>
+  <div class="section-label">¿Cómo te sientes ahora?</div>
+  <div class="journal-mood">
+    <span class="mood-tag" onclick="toggleTag(this)">Ansioso/a</span>
+    <span class="mood-tag" onclick="toggleTag(this)">Triste</span>
+    <span class="mood-tag" onclick="toggleTag(this)">Tranquilo/a</span>
+    <span class="mood-tag" onclick="toggleTag(this)">Frustrado/a</span>
+    <span class="mood-tag" onclick="toggleTag(this)">Abrumado/a</span>
+    <span class="mood-tag" onclick="toggleTag(this)">Esperanzado/a</span>
+  </div>
+  <textarea class="journal-textarea" id="journalText" placeholder="Escribe lo que sientes... no hay reglas, no hay juicios. Este espacio es solo tuyo."></textarea>
+  <button class="save-btn" onclick="saveEntry()">Guardar entrada ✓</button>
+  <div id="entriesSection" style="display:none;">
+    <div class="section-label" style="margin-bottom:0.5rem;">Entradas anteriores</div>
+    <div class="saved-entries" id="savedEntries"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── NAVIGATION ──
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'journal') initJournal();
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── BREATHING ──
+let breathInterval = null;
+let breathRunning = false;
+const phases = [
+  { name: 'Inhala', duration: 4, state: 'inhale' },
+  { name: 'Sostén', duration: 7, state: 'hold' },
+  { name: 'Exhala', duration: 8, state: 'exhale' },
+];
+
+function toggleBreathing() {
+  if (breathRunning) { stopBreathing(); return; }
+  breathRunning = true;
+  document.getElementById('startBreathBtn').textContent = 'Pausar';
+  runBreathing();
+}
+
+function stopBreathing() {
+  breathRunning = false;
+  clearTimeout(breathInterval);
+  document.getElementById('startBreathBtn').textContent = 'Comenzar';
+  document.getElementById('breathInstruction').textContent = 'Listo para comenzar';
+  document.getElementById('breathTimer').textContent = '·';
+  document.getElementById('breathCount').textContent = '—';
+  const c = document.getElementById('breathCircle');
+  c.classList.remove('inhale', 'exhale', 'hold');
+}
+
+async function runBreathing() {
+  let phaseIdx = 0;
+  while (breathRunning) {
+    const phase = phases[phaseIdx % 3];
+    const circle = document.getElementById('breathCircle');
+    circle.classList.remove('inhale', 'exhale', 'hold');
+    circle.classList.add(phase.state);
+    document.getElementById('breathInstruction').textContent = phase.name;
+
+    for (let i = phase.duration; i >= 1 && breathRunning; i--) {
+      document.getElementById('breathTimer').textContent = i;
+      document.getElementById('breathCount').textContent = i;
+      await sleep(1000);
+    }
+    phaseIdx++;
+  }
+}
+
+function sleep(ms) { return new Promise(r => { breathInterval = setTimeout(r, ms); }); }
+
+// ── MUSIC ──
+const tracks = [
+  { title: 'Lluvia Suave', sub: 'Sonidos de naturaleza · 8 min', dur: '8:00', durSec: 480 },
+  { title: 'Olas del Mar', sub: 'Meditación · 10 min', dur: '10:00', durSec: 600 },
+  { title: 'Bosque al Amanecer', sub: 'Naturaleza · 6 min', dur: '6:00', durSec: 360 },
+  { title: 'Piano Nocturno', sub: 'Instrumental · 5 min', dur: '5:00', durSec: 300 },
+];
+
+let currentTrack = 0;
+let musicPlaying = false;
+let musicProgress = 0;
+let musicTimer = null;
+
+function renderTrackList() {
+  const list = document.getElementById('trackList');
+  list.innerHTML = tracks.map((t, i) => `
+    <div class="track-item ${i === currentTrack ? 'active' : ''}" onclick="selectTrack(${i})">
+      <div class="track-dot"></div>
+      <span>${t.title}</span>
+      <span style="margin-left:auto;font-size:0.75rem;opacity:0.5">${t.dur}</span>
+    </div>
+  `).join('');
+}
+
+function selectTrack(i) {
+  currentTrack = i;
+  musicProgress = 0;
+  const t = tracks[i];
+  document.getElementById('trackTitle').textContent = t.title;
+  document.getElementById('trackSub').textContent = t.sub;
+  document.getElementById('timeDur').textContent = t.dur;
+  updateProgress();
+  renderTrackList();
+  if (musicPlaying) startMusicTimer();
+}
+
+function toggleMusic() {
+  musicPlaying = !musicPlaying;
+  document.getElementById('playBtn').textContent = musicPlaying ? '⏸' : '▶';
+  document.getElementById('vinyl').classList.toggle('spinning', musicPlaying);
+  if (musicPlaying) startMusicTimer();
+  else clearInterval(musicTimer);
+}
+
+function stopMusic() {
+  musicPlaying = false;
+  clearInterval(musicTimer);
+  document.getElementById('playBtn').textContent = '▶';
+  document.getElementById('vinyl').classList.remove('spinning');
+}
+
+function startMusicTimer() {
+  clearInterval(musicTimer);
+  musicTimer = setInterval(() => {
+    musicProgress++;
+    if (musicProgress >= tracks[currentTrack].durSec) {
+      nextTrack(); return;
+    }
+    updateProgress();
+  }, 1000);
+}
+
+function updateProgress() {
+  const dur = tracks[currentTrack].durSec;
+  const pct = (musicProgress / dur) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  const m = Math.floor(musicProgress / 60);
+  const s = musicProgress % 60;
+  document.getElementById('timeElapsed').textContent = `${m}:${s.toString().padStart(2,'0')}`;
+}
+
+function nextTrack() { selectTrack((currentTrack + 1) % tracks.length); }
+function prevTrack() { selectTrack((currentTrack - 1 + tracks.length) % tracks.length); }
+
+function seekMusic(e) {
+  const bar = e.currentTarget;
+  const pct = e.offsetX / bar.offsetWidth;
+  musicProgress = Math.floor(pct * tracks[currentTrack].durSec);
+  updateProgress();
+}
+
+// ── JOURNAL ──
+let entries = [];
+
+function initJournal() {
+  const now = new Date();
+  document.getElementById('journalDate').textContent = now.toLocaleDateString('es-MX', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+  renderEntries();
+}
+
+function toggleTag(el) { el.classList.toggle('selected'); }
+
+function saveEntry() {
+  const text = document.getElementById('journalText').value.trim();
+  const tags = [...document.querySelectorAll('.mood-tag.selected')].map(t => t.textContent.trim());
+  if (!text && tags.length === 0) { showToast('Escribe algo primero 🌿'); return; }
+
+  const now = new Date();
+  entries.unshift({
+    date: now.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+    text: text || '(Sin texto)',
+    tags
+  });
+
+  document.getElementById('journalText').value = '';
+  document.querySelectorAll('.mood-tag.selected').forEach(t => t.classList.remove('selected'));
+  showToast('Entrada guardada 💚');
+  renderEntries();
+}
+
+function renderEntries() {
+  const sec = document.getElementById('entriesSection');
+  const cont = document.getElementById('savedEntries');
+  if (entries.length === 0) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  cont.innerHTML = entries.slice(0, 4).map(e => `
+    <div class="entry-chip">
+      <div class="entry-date">${e.date} ${e.tags.join(' ')}</div>
+      ${e.text.substring(0, 80)}${e.text.length > 80 ? '…' : ''}
+    </div>
+  `).join('');
+}
+
+// ── INIT ──
+renderTrackList();
+</script>
+</body>
+</html>
